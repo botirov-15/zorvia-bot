@@ -34,13 +34,13 @@ function normalizeTrack(item: ITunesTrack): MusicTrack | null {
 }
 
 export async function searchTracks(query: string, mode: "text" | "id" = "text"): Promise<MusicTrack[]> {
-  const url = new URL("https://itunes.apple.com/search");
-  url.searchParams.set("entity", "song");
-  url.searchParams.set("limit", "8");
-
+  const endpoint = mode === "id" ? "https://itunes.apple.com/lookup" : "https://itunes.apple.com/search";
+  const url = new URL(endpoint);
   if (mode === "id") {
     url.searchParams.set("id", query);
   } else {
+    url.searchParams.set("entity", "song");
+    url.searchParams.set("limit", "8");
     url.searchParams.set("term", query);
     url.searchParams.set("country", "UZ");
   }
@@ -85,6 +85,9 @@ export async function getFavorites(telegramUserId: string): Promise<MusicTrack[]
 }
 
 export async function saveSearch(telegramUserId: string, query: string): Promise<void> {
+  // Search still works before Supabase is configured; history becomes persistent after setup.
+  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_ROLE_KEY) return;
+
   const { error } = await getDb().from("search_history").insert({
     telegram_user_id: telegramUserId,
     query,
