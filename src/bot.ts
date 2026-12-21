@@ -10,28 +10,30 @@ function resultKeyboard(track: MusicTrack): InlineKeyboard {
     .text("❤️ Sevimlilarga saqlash", `fav:${track.trackId}`);
 }
 
-async function sendTracks(ctx: Context, tracks: MusicTrack[]): Promise<void> {
-  if (!tracks.length) {
-    await ctx.reply("Bu so‘rov bo‘yicha qo‘shiq topilmadi. Boshqa nom yoki ijrochi bilan urinib ko‘ring.");
-    return;
-  }
-
-  for (const track of tracks.slice(0, 5)) {
-    const caption = [
-      `🎵 ${track.trackName}`,
-      `👤 ${track.artistName}`,
-      track.collectionName ? `💿 ${track.collectionName}` : "",
-    ].filter(Boolean).join("\n");
-
-    await ctx.reply(caption, {
-      reply_markup: resultKeyboard(track),
-      link_preview_options: { is_disabled: true },
-    });
-  }
-}
-
 export function createBot(config: Config): Bot {
   const bot = new Bot(config.botToken);
+  const recentTracks = new Map<number, MusicTrack>();
+
+  async function sendTracks(ctx: Context, tracks: MusicTrack[]): Promise<void> {
+    if (!tracks.length) {
+      await ctx.reply("Bu so‘rov bo‘yicha qo‘shiq topilmadi. Boshqa nom yoki ijrochi bilan urinib ko‘ring.");
+      return;
+    }
+
+    for (const track of tracks.slice(0, 5)) {
+      recentTracks.set(track.trackId, track);
+      const caption = [
+        `🎵 ${track.trackName}`,
+        `👤 ${track.artistName}`,
+        track.collectionName ? `💿 ${track.collectionName}` : "",
+      ].filter(Boolean).join("\n");
+
+      await ctx.reply(caption, {
+        reply_markup: resultKeyboard(track),
+        link_preview_options: { is_disabled: true },
+      });
+    }
+  }
 
   bot.command("start", async (ctx) => {
     const keyboard = new InlineKeyboard()
@@ -65,7 +67,7 @@ export function createBot(config: Config): Bot {
 
   bot.callbackQuery("favorites", async (ctx) => {
     await ctx.answerCallbackQuery();
-    await ctx.reply("❤️ Sevimlilaringizni ko‘rish uchun pastdagi menyudan Mini App’ni oching.");
+    await ctx.reply("❤️ Sevimlilaringizni ko‘rish uchun «Kutubxonam» tugmasidan Mini App’ni oching.");
   });
 
   bot.callbackQuery("library", async (ctx) => {
@@ -81,19 +83,18 @@ export function createBot(config: Config): Bot {
 
   bot.callbackQuery(/^fav:(\d+)$/, async (ctx) => {
     await ctx.answerCallbackQuery();
-    const trackId = ctx.match[1];
+    const trackId = Number(ctx.match[1]);
+    const track = recentTracks.get(trackId);
+    if (!track) {
+      await ctx.reply("Bu natija eskirgan. Qo‘shiqni qaytadan qidirib, sevimlilarga saqlang.");
+      return;
+    }
     try {
-      const tracks = await searchTracks(trackId, "id");
-      const track = tracks[0];
-      if (!track) {
-        await ctx.reply("Bu trek ma’lumoti topilmadi. Qaytadan qidirib ko‘ring.");
-        return;
-      }
       await saveFavorite(String(ctx.from.id), track);
       await ctx.reply("❤️ Sevimlilaringizga saqlandi!");
     } catch (error) {
       console.error("Favorite save error:", error);
-      await ctx.reply("Saqlashda xatolik yuz berdi. Keyinroq urinib ko‘ring.");
+      await ctx.reply("Saqlashda xatolik yuz berdi. Supabase sozlamalarini tekshiring.");
     }
   });
 
@@ -103,9 +104,14 @@ export function createBot(config: Config): Bot {
       return;
     }
 
-    const media = ctx.message.audio ?? ctx.message.voice ?? ctx.message.video ?? ctx.message.video_note;
+    const message = ctx.message;
+    const media = ("audio" in message ? message.audio : undefined)
+      ?? ("voice" in message ? message.voice : undefined)
+      ?? ("video" in message ? message.video : undefined)
+      ?? ("video_note" in message ? message.video_note : undefined);
+
     if (!media) return;
-    if ("file_size" in media && media.file_size && media.file_size > 10 * 1024 * 1024) {
+    if (media.file_size && media.file_size > 10 * 1024 * 1024) {
       await ctx.reply("Fayl hajmi 10 MB dan kichik bo‘lishi kerak.");
       return;
     }
