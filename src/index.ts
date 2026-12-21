@@ -4,9 +4,8 @@ import { createServer } from "./server.js";
 
 const config = loadConfig();
 const bot = createBot(config);
-const server = createServer(config);
-
-server.listen(config.port, () => {
+const app = createServer(config);
+const server = app.listen(config.port, () => {
   console.log(`ZORVIA MUSIC server: ${config.appUrl}`);
 });
 
