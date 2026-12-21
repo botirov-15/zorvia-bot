@@ -1,16 +1,15 @@
 {
-  "name": "ai-bot",
+  "name": "zorvia-music",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "ZORVIA MUSIC Telegram music discovery bot",
+  "main": "dist/bot.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "tsx watch src/bot.ts",
     "start": "tsx src/bot.ts",
     "typecheck": "tsc --noEmit"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": ["telegram", "music", "grammy"],
+  "author": "Botirov Abdurasul",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
