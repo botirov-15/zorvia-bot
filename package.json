@@ -1,24 +1,25 @@
 {
   "name": "zorvia-music",
   "version": "1.0.0",
-  "description": "ZORVIA MUSIC Telegram music discovery bot",
-  "main": "dist/bot.js",
+  "private": true,
+  "description": "ZORVIA MUSIC Telegram bot and Mini App",
+  "type": "module",
   "scripts": {
-    "dev": "tsx watch src/bot.ts",
-    "start": "tsx src/bot.ts",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc",
     "typecheck": "tsc --noEmit"
   },
-  "keywords": ["telegram", "music", "grammy"],
-  "author": "Botirov Abdurasul",
-  "license": "ISC",
-  "type": "commonjs",
   "dependencies": {
-    "dotenv": "^18.0.10",
-    "grammy": "^1.48.0"
+    "@supabase/supabase-js": "^2.120.1",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0",
+    "grammy": "^1.38.3"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
-    "tsx": "^4.23.16",
-    "typescript": "^7.1.2"
+    "@types/express": "^5.0.3",
+    "@types/node": "^24.3.0",
+    "tsx": "^4.20.5",
+    "typescript": "^5.9.2"
   }
 }
