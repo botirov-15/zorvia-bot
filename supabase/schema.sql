@@ -31,3 +31,7 @@ alter table public.search_history enable row level security;
 -- which verifies Telegram Web App initData and uses the server-only service role key.
 revoke all on table public.favorites from anon, authenticated;
 revoke all on table public.search_history from anon, authenticated;
+
+grant all on table public.favorites to service_role;
+grant all on table public.search_history to service_role;
+grant usage, select on all sequences in schema public to service_role;
