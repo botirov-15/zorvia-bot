@@ -87,12 +87,13 @@ export function createServer(config: Config) {
   });
 
   app.delete("/api/favorites/:trackId", requireTelegram, async (req: AuthRequest, res) => {
-    if (!/^\d{1,20}$/.test(req.params.trackId)) {
+    const trackId = req.params.trackId;
+    if (typeof trackId !== "string" || !/^\d{1,20}$/.test(trackId)) {
       res.status(400).json({ error: "Trek ID noto‘g‘ri." });
       return;
     }
     try {
-      await removeFavorite(String(req.telegramUser!.id), req.params.trackId);
+      await removeFavorite(String(req.telegramUser!.id), trackId);
       res.json({ ok: true });
     } catch (error) {
       console.error("Favorite delete error:", error);
