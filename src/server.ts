@@ -110,9 +110,5 @@ export function createServer(config: Config) {
     }
   });
 
-  app.get("*", (_req, res) => {
-    res.sendFile(path.join(publicDir, "index.html"));
-  });
-
   return app;
 }
